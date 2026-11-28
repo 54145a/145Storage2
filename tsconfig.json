@@ -18,6 +18,7 @@
 		"storage.js",
 		"example.js",
 		"vitest.config.ts",
+		"vitest.bench.config.ts",
 		"test/**/*.ts"
 	]
 }

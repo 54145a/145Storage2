@@ -1,6 +1,6 @@
 {
 	"$schema": "https://typedoc.org/schema.json",
-	"name": "145Storage 2",
+	"name": "145Storage",
 	"entryPoints": [
 		"storage.js"
 	],
@@ -10,7 +10,7 @@
 	"excludePrivate": true,
 	"excludeExternals": true,
 	"skipErrorChecking": true,
-	"githubPages": "https://github.com/54145a/145Storage2",
+	"githubPages": true,
 	"navigationLinks": {
 		"GitHub": "https://github.com/54145a/145Storage2",
 		"npm": "https://www.npmjs.com/package/@54145a/storage2"

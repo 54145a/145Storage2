@@ -7,7 +7,7 @@ async function buildReadme() {
 		readFile("example.js", "utf8"),
 		readFile("storage.d.ts", "utf8")
 	]);
-	const readme = template.replace(
+	const readme = "<!-- GENERATED FILE -->\n\n" + template.replace(
 		"{{DTS}}",
 		dts.trimEnd()
 	).replace(

@@ -150,9 +150,9 @@ function createLightDeepProxy(target, handler) {
  * @param {*} value
  * @returns {*}
  */
-function deepCopyValue(value) {
+function deepCopyJSONValue(value) {
 	if (value === null || typeof value !== "object") return value;
-	return JSON.parse(/** @type {string} */ (JSON.stringify(value)));
+	return JSON.parse(/** @type {string} */(JSON.stringify(value)));
 }
 /**
  * Deep-copies `value` into an object graph owned by `handler`: a fresh object
@@ -216,7 +216,7 @@ function copyStoredValue(value, handler) {
  * @param {DeepProxyHandler} handler
  */
 function refreshStoredCopy(proxy, source, handler) {
-	const target = /** @type {any} */ (deepProxyTargets.get(/** @type {object} */ (proxy)));
+	const target = /** @type {any} */ (deepProxyTargets.get(/** @type {object} */(proxy)));
 	if (!target) return;
 	if (Array.isArray(source)) {
 		target.length = source.length;
@@ -373,7 +373,7 @@ class DebounceStorage extends StorageInterface {
 		// Everything the storage holds is a deep copy of what it was given: the
 		// caller's object graph is never adopted, so later mutations of it cannot
 		// leak into the store (and vice versa).
-		this._cache = deepCopyValue(initialValue);
+		this._cache = deepCopyJSONValue(initialValue);
 		this.updator = updator;
 		this.updateDelayMs = updateDelayMs;
 	}
@@ -524,7 +524,7 @@ class JSONDebounceStorage extends DebounceStorage {
 				// replacement is replayed onto the debouncer's own array with
 				// `splice()`, where every index/length write is `Object.is`-equal
 				// and would otherwise skip `requestUpdate()` and never persist.
-				if (!Array.isArray(target) && Object.hasOwn(target, prop) && Object.is(/** @type {Record<string, any>} */ (target)[prop], value)) return true;
+				if (!Array.isArray(target) && Object.hasOwn(target, prop) && Object.is(/** @type {Record<string, any>} */(target)[prop], value)) return true;
 				assertIsJSONStorageStorableValue(value);
 				onSet(value, prop);
 				this.requestUpdate();

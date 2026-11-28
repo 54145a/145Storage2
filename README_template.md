@@ -1,9 +1,9 @@
-# 📦 145 Storage 2: My KV is a **plain Object**
+# 📦 145 Storage: My KV is a **plain Object**
 
 [![npm version](https://img.shields.io/npm/v/@54145a/storage2.svg)](https://www.npmjs.com/package/@54145a/storage2)[![license](https://img.shields.io/npm/l/@54145a/storage2.svg)](./LICENSE)[![GitHub stars](https://img.shields.io/github/stars/54145a/145Storage2.svg)](https://github.com/54145a/145Storage2)
 > A JavaScript storage library that uses property accessor syntax, making state persistence as simple as modifying a plain object.
 
-## Why 145 Storage 2
+## Why 145Storage
 
 Tired of writing this? 🤮
 
@@ -18,6 +18,8 @@ But what if, WHAT IF, you can *just* do **this↓**
 ```javascript
 settings.count += 1;
 ```
+
+*Why 2? The original 145Storage was a Box3 script module.*
 
 ### Core Features
 

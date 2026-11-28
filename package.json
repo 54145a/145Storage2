@@ -7,8 +7,8 @@
 		"test:watch": "vitest",
 		"example": "node --experimental-webstorage --localstorage-file=example.db example.js",
 		"build": "tsc && tsc -p scripts/tsconfig.json && tsc -p tsconfig.build.json && node scripts/buildDocs.ts",
-		"bench": "node --experimental-webstorage --localstorage-file=/tmp/bench.db --trace-deopt scripts/bench.js",
-		"site": "pnpm dlx --package typescript@6.0.3 --package typedoc@0.28.20 typedoc --options typedoc.json",
+		"bench": "vitest bench --run --config vitest.bench.config.ts scripts/bench.bench.ts",
+		"site": "pnpm --filter @145storage/docs site",
 		"prepublishOnly": "tsc -p tsconfig.build.json"
 	},
 	"type": "module",
@@ -45,7 +45,6 @@
 		"@types/node": "^26.2.0",
 		"typescript": "^7.0.2",
 		"unstorage": "^1.17.5",
-		"valtio": "^2.3.2",
 		"vitest": "^5.0.3"
 	}
 }
