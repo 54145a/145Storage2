@@ -1,5 +1,5 @@
 {
-	"name": "@145storage/docs",
+	"name": "@54145a/storage2-docs",
 	"version": "0.0.0",
 	"private": true,
 	"description": "Build-only workspace for the TypeDoc showcase site. TypeDoc 0.28 does not support the repo's TypeScript 7 (tsgo), so this package resolves its own TypeScript 6 instead of sharing the root's. Version ranges here are normal ranges; the exact versions are pinned by pnpm-lock.yaml.",
