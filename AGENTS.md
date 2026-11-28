@@ -12,14 +12,13 @@
   - Specifiers are ordinary ranges (`typedoc: ^0.28.20`, `typescript: ~6.0.3`), matching the rest of the repo; exact versions are pinned by `pnpm-lock.yaml`. TypeScript uses `~` rather than `^` here on purpose: `^6.0.3` would allow a future `6.1.x`, which falls outside TypeDoc's `6.0.x` peer range. `typedoc` uses `^` because 0.x caret already means "same minor".
   - This replaces the old `pnpm dlx` invocation: `dlx` fetched the toolchain from the network at build time with nothing in `pnpm-lock.yaml`, so CI builds weren't reproducible and could fail on a cold cache.
   - `tools/docs` is `private: true` and stays out of the published tarball (root `files` whitelist covers it). Upgrading the docs toolchain means bumping both specifiers together and re-running `pnpm build`.
-- CI is a single workflow, `.github/workflows/ci.yml`, with three jobs:
-  - `test-and-build` (always): `pnpm test` + `pnpm build`. This is the validation gate — enable branch protection on `main` requiring it to pass before merging.
-  - `deploy-docs` (tags only, `needs: test-and-build`): builds and deploys `docs/dist` to GitHub Pages (official `configure/upload/deploy-pages` actions; Pages source must be set to "GitHub Actions" in repo settings).
-  - `publish` (tags only, `needs: test-and-build`): `pnpm publish --provenance`. Tags bypass branch protection, so it depends on the gate job rather than repeating test/build.
-  - Everything runs through **`pnpm/setup@v3`** (pnpm + Node in one step) with `version: ^12.0.0`, `cache: true` and `require-lockfile: true`. The pnpm version is a **range**, not a pin — pnpm keeps majors compatible, so patch/minor bumps shouldn't need a workflow edit.
+- CI is a single workflow, `.github/workflows/ci.yml`, with **one job**:
+  - `pnpm test` + `pnpm build` always run; the Pages deploy and `pnpm publish` steps are gated on `startsWith(github.ref, 'refs/tags/')`. Tags are the only release path, so the docs site always matches the published npm version.
+  - One job means one `pnpm/setup` and one checkout. Splitting it into per-job permissions would buy very little: once a dependency runs arbitrary code on the runner it can already rewrite `storage.js` and the tarball, so `id-token: write` adds little on top. Keep it simple; don't reintroduce a job matrix without a concrete threat model.
+  - `concurrency` is workflow-level and keyed on `github.ref`, with `cancel-in-progress` only for `pull_request` — a tag run publishes, so it must never be cancelled by a newer push.
+  - Setup is **`pnpm/setup@v3`** (pnpm + Node in one step) with `version: ^12.0.0`, `cache: true` and `require-lockfile: true`. The pnpm version is a **range**, not a pin — pnpm keeps majors compatible, so patch/minor bumps shouldn't need a workflow edit.
   - Don't add `devEngines.packageManager` to `package.json` to express that range: pnpm then records its own platform binaries in `pnpm-lock.yaml` (~158 extra lines of `@pnpm/exe.*` entries). The `version` input on the action is the cheaper place. Also avoid top-level `packageManager` for this — Corepack requires it to be an exact `x.y.z`, so a range there breaks Corepack users.
   - Publishing uses **npm Trusted Publishing (OIDC)**: no `NPM_TOKEN`, no `.npmrc`. The `id-token: write` permission is what mints the token. npmjs.com binds the trust to this repo + the workflow **filename**, so the publish step must stay in `ci.yml` — renaming the file breaks releases. `repository.url` in `package.json` must also keep matching the GitHub repo exactly.
-  - A single workflow means one setup, but the three jobs still get separate runners. The gate job is what makes tag releases safe; don't fold `publish` into `test-and-build` without keeping that dependency.
 - No lint or formatter is configured.
 
 ## Commands

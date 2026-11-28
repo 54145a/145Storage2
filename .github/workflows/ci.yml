@@ -9,10 +9,17 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+# A tag run publishes, so it must never be cancelled by a newer push.
+# Pull requests only validate, so cancelling their superseded runs is free.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Always runs. This is the validation gate — require it on `main`.
-  test-and-build:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,58 +33,25 @@ jobs:
           runtime: node@latest
           cache: true
           require-lockfile: true
+
       - run: pnpm test
       - run: pnpm build
 
-  # Tags only: the docs site always matches the published npm version, so
-  # main pushes never deploy it.
-  deploy-docs:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: test-and-build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
-        with:
-          version: ^12.0.0
-          runtime: node@latest
-          cache: true
-          require-lockfile: true
-      - run: pnpm build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      # Tags only: the docs site always matches the published npm version, so
+      # main pushes never deploy it.
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/configure-pages@v6
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs/dist
-      - uses: actions/deploy-pages@v5
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/deploy-pages@v5
 
-  # Tags only. Authenticates via OIDC (Trusted Publishing) — no NPM_TOKEN, no
-  # .npmrc. npmjs.com binds the trust to this repository + workflow *filename*,
-  # so publishing has to live in ci.yml; renaming this file breaks the release.
-  # `id-token: write` is what lets the runner mint the OIDC token.
-  publish:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: test-and-build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
-        with:
-          version: ^12.0.0
-          runtime: node@latest
-          cache: true
-          require-lockfile: true
-      # test + build already ran in test-and-build; pnpm publish re-runs the
-      # `prepublishOnly` script, which rebuilds storage.d.ts. The registry is
-      # explicit so a mirror in the runner's pnpm config can't redirect the
-      # release — trusted publishing only works against registry.npmjs.org.
-      - run: pnpm publish --provenance --no-git-checks --registry https://registry.npmjs.org/
+      # Tags only. Authenticates via OIDC (Trusted Publishing) — no NPM_TOKEN,
+      # no .npmrc; `id-token: write` is what mints the token. npmjs.com binds
+      # the trust to this repository + workflow *filename*, so publishing has to
+      # stay in ci.yml — renaming this file breaks the release. The registry is
+      # explicit so a mirror in the runner's pnpm config can't redirect it.
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: pnpm publish --provenance --no-git-checks --registry https://registry.npmjs.org/
